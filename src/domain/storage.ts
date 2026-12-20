@@ -1,3 +1,4 @@
+import { decode } from './decode.ts';
 import { emptyHistory, type History, type Result } from './bookings.ts';
 
 type Storage = {
@@ -12,14 +13,6 @@ type Snapshot = {
 
 const key = 'silk-road-kitchen/v1';
 
-function decode(raw: string | null): History {
-  if (raw === null) return emptyHistory();
-  const data = JSON.parse(raw);
-  if (data?.version !== 1 || !Array.isArray(data.bookings) || !Array.isArray(data.tickets)) {
-    throw new Error('Unexpected history format');
-  }
-  return data;
-}
 
 // The entire app shares one writer. Publish a change only after storage accepts it.
 export function createStore(storage: Storage) {

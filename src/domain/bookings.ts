@@ -1,4 +1,4 @@
-import { checkAvailability, type Request, type Reservation, type Slot } from './availability.ts';
+import { checkAvailability, visitTime, type Request, type Reservation, type Slot } from './availability.ts';
 import { canPreOrder, makeOrder, startTime, type PreOrder, type Quantities } from './orders.ts';
 
 export type Booking = Request & Reservation & { id: string; preOrder?: PreOrder };
@@ -63,6 +63,26 @@ export function reserve(history: History, request: Request, quantities: Quantiti
     history: {
       version: 1, bookings: [booking, ...history.bookings],
       tickets: ticket ? [ticket, ...history.tickets] : history.tickets,
+    },
+  };
+}
+
+export function canCancel(booking: Booking, now: number) {
+  return booking.status === 'confirmed' && visitTime(booking) > now;
+}
+
+export function cancel(history: History, id: string, now: number): Result {
+  const current = history.bookings.find(record => record.id === id);
+  if (!current || !canCancel(current, now)) {
+    return { kind: 'invalid', message: 'Only upcoming confirmed visits can be cancelled.' };
+  }
+  const booking: Booking = { ...current, status: 'cancelled' };
+  return {
+    kind: 'saved', booking,
+    history: {
+      version: 1,
+      bookings: history.bookings.map(record => record.id === id ? booking : record),
+      tickets: history.tickets.filter(ticket => ticket.reference !== id),
     },
   };
 }

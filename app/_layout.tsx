@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { store } from "../src/history";
+import { useEffect } from 'react';
+import { store } from '../src/history';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
