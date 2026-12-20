@@ -1,6 +1,6 @@
 # Homework 13 · design and screen evidence
 
-**Wireframes, user flow and UML are digital drafts. They are not photographs of hand-drawn work.** The PDF collects these drafts on six pages. The screenshots in the last column are genuine captures of the locally running Expo web build in Chrome, at a 390 × 844 CSS pixel viewport with 2× pixel density. They do not demonstrate a native device run.
+**Wireframes, user flow and UML are digital drafts. They are not photographs of hand-drawn work.** The PDF collects these drafts on six pages. The screenshots in the last column are genuine captures of the locally running Expo web build in Chrome, at a 390 × 844 CSS pixel viewport with 2× pixel density. They do not demonstrate a native device run. The root-level menu.png and wireframes.png are AI-generated visual references, not photographs of hand-drawn work.
 
 [Open the design booklet](../output/pdf/Homework-13-design.pdf) · [Check results](../CHECKS.md)
 
