@@ -24,7 +24,7 @@ test('L1/L2 • empty local store, two visits newest first, simulated restart', 
   assert.deepEqual(bookings.map(b => b.id), ['SRK-0002', 'SRK-0001']);
   assert.deepEqual(bookings.map(b => b.table.number), [3, 2]);
   assert.equal(bookings[0].preOrder, undefined);
-  assert.equal(total(bookings[1].preOrder), 84000);
+  assert.equal(total(bookings[1].preOrder), 75000);
   assert.equal(tickets[0].reference, bookings[1].id);
   assert.equal(reloaded.getSnapshot().state, 'ready');
 });
@@ -75,7 +75,7 @@ test('L3 • cancellation withdraws a single ticket, frees the seat and keeps th
   const after = await start(storage);
   const { history } = after.getSnapshot();
   assert.equal(history.bookings[1].status, 'cancelled');
-  assert.equal(total(history.bookings[1].preOrder), 84000);
+  assert.equal(total(history.bookings[1].preOrder), 75000);
   assert.deepEqual(history.tickets.map(t => t.reference), ['SRK-0002']);
   assert.equal(checkAvailability(friday, history.bookings, cutoff).table.number, 2);
   assert.equal(cancel(history, first.booking.id, cutoff).kind, 'invalid');
@@ -92,4 +92,13 @@ test('L3 • past visits, unknown references and failed cancellation writes keep
   assert.equal((await store.save(h => cancel(h, booking.id, cutoff))).kind, 'invalid');
   assert.equal(store.getSnapshot().history, history);
   assert.equal(history.tickets.length, 1);
+});
+
+test('L2 • another fully valid record at the same table and time is a corrupt snapshot', async () => {
+  const { history, booking } = reserve(emptyHistory(), friday, {}, cutoff);
+  history.bookings.unshift({ ...booking, id: 'SRK-0002' });
+  const storage = memoryStorage(JSON.stringify(history));
+  const store = await start(storage);
+  assert.equal(store.getSnapshot().state, 'error');
+  assert.equal(storage.writes, 0);
 });

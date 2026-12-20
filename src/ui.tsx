@@ -38,10 +38,10 @@ export function Action({ title, onPress, secondary, disabled }: ActionProps) {
   );
 }
 
-export function Back({ onPress }: { onPress: () => void }) {
+export function Back({ onPress, label = 'Back' }: { onPress: () => void; label?: string }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={ui.back}>
-      <Text style={ui.link}>‹  Back</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={ui.back}>
+      <Text style={ui.link}>‹  {label}</Text>
     </Pressable>
   );
 }

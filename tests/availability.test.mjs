@@ -65,3 +65,19 @@ test('B3 • full final slot has no later suggestion', () => {
   const busy = tables.map(table => ({ ...last, status: 'confirmed', table }));
   assert.deepEqual(check(last, busy), { kind: 'full', alternative: undefined });
 });
+
+test('B2/B3 • the first sitting on each future date can fill and release a table independently', () => {
+  const occupied = [];
+  const time = '11:00';
+  for (const date of dates(now).slice(1)) {
+    const slot = { date, time, guests: 1 };
+    for (const table of tables) {
+      assert.equal(findFreeTable(slot, occupied).number, table.number);
+      occupied.push({ ...slot, table, status: 'confirmed' });
+    }
+    assert.equal(findFreeTable(slot, occupied), undefined);
+    assert.equal(check(slot, occupied).alternative.time, '13:00');
+    occupied.at(-1).status = 'cancelled';
+    assert.equal(findFreeTable(slot, occupied).number, 4);
+  }
+});

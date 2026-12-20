@@ -17,8 +17,10 @@ export default function Dish() {
     <Page>
       <Back onPress={back} />
       <Text style={ui.eyebrow}>DISH DETAILS</Text>
-      <Image source={art[dish.id]} accessibilityLabel={'Illustration of ' + dish.name}
-        style={{ width: '100%', aspectRatio: 1, borderRadius: 24 }} />
+      <View style={{ width: '100%', aspectRatio: 1, maxWidth: 425, alignSelf: 'center' }}>
+        <Image source={art[dish.id]} accessibilityLabel={'Illustration of ' + dish.name}
+          style={{ width: '100%', height: '100%', borderRadius: 24 }} />
+      </View>
       <Heading>{dish.name}</Heading>
       <View style={ui.spread}>
         <Text style={ui.body}>{dish.category}</Text>

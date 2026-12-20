@@ -26,6 +26,10 @@ export function dateLabel(date: string) {
   return weekdays[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + months[d.getUTCMonth()];
 }
 
+export function localTime(timestamp: number) {
+  return new Date(timestamp + offset).toISOString().slice(11, 16);
+}
+
 export function visitTime(slot: Pick<Slot, 'date' | 'time'>) {
   return Date.parse(slot.date + 'T' + slot.time + ':00+05:00');
 }

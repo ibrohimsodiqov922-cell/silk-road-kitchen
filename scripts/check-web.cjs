@@ -1,0 +1,218 @@
+// Optional browser walkthrough. Use an existing Playwright and Chrome installation.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const base = 'http://127.0.0.1:' + (process.env.PORT || 8130);
+const shots = process.env.SCREENSHOTS;
+if (shots) fs.mkdirSync(shots, { recursive: true });
+
+async function run() {
+  const browser = await chromium.launch({
+    channel: 'chrome', headless: true,
+    args: ['--disable-background-networking', '--disable-sync', '--disable-component-update', '--no-first-run'],
+  });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+  await page.route('**/*', route => new URL(route.request().url()).origin === base
+    ? route.continue() : route.abort());
+  const button = name => page.getByRole('button', { name, exact: true });
+  const click = name => button(name).click();
+  const see = text => page.getByText(text, { exact: true }).filter({ visible: true }).first().waitFor();
+  const heading = name => page.getByRole('heading', { name, exact: true }).waitFor();
+  const shot = async name => {
+    if (!shots) return;
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: path.join(shots, name + '.png'), animations: 'disabled' });
+  };
+  const { dates, dateLabel } = await import('../src/domain/availability.ts');
+  const labels = dates(Date.now()).slice(1).map(dateLabel);
+  const friday = labels.find(d => d.startsWith('Fri'));
+  const saturday = labels.find(d => d.startsWith('Sat'));
+
+  try {
+    await page.goto(base);
+    await heading('Silk Road Kitchen');
+    await shot('01-home');
+    assert.equal(await page.getByRole('tab').count(), 3);
+    assert.ok((await button('Book a table').boundingBox()).height >= 56);
+    await click('View menu');
+    await heading('Menu');
+    await shot('02-menu');
+    await click('Salads');
+    assert.equal(await button('Tashkent plov, 45 000 UZS').count(), 0);
+    await see('Achichuk');
+    await click('All');
+    await click('Tashkent plov, 45 000 UZS');
+    await heading('Tashkent plov');
+    await see('Preparation · 60 min');
+    await shot('03-dish');
+    await click('Book with this dish');
+    await heading('Book a table');
+    await click('Check availability');
+    await page.getByRole('alert').waitFor();
+    await click(friday);
+    await click('19:00');
+    await click('Increase guests');
+    await click('Increase guests');
+    await page.getByLabel('Name', { exact: true }).fill('Ali');
+    await page.getByLabel('Phone', { exact: true }).fill('+998 00 000 00 00');
+    await page.getByLabel('Phone', { exact: true }).blur();
+    await shot('04-book');
+    await click('Check availability');
+    await heading('Pre-order');
+    await see('1 × Tashkent plov');
+    await click('Show all dishes');
+    await click('Increase Green tea');
+    await see('54 000 UZS');
+    await click('Decrease Green tea');
+    await click('Show fewer dishes');
+    await click('Increase Achichuk');
+    await click('Increase Achichuk');
+    await click('Decrease Achichuk');
+    await see('60 000 UZS');
+    await click('Increase Achichuk');
+    await see('75 000 UZS');
+    await click('Change details');
+    await click(saturday);
+    await click('Check availability');
+    await heading('No free table');
+    await shot('05-no-table');
+    await click('Try 21:00');
+    await click('Check availability');
+    await see(saturday + ' · 21:00');
+    await see('75 000 UZS');
+    await click('Change details');
+    await click(friday);
+    await click('19:00');
+    await click('Check availability');
+    await see('2 × Achichuk');
+    await see('75 000 UZS');
+    await button('Confirm booking').scrollIntoViewIfNeeded();
+    await shot('06-review');
+    await click('Confirm booking');
+    await heading('Booking confirmed');
+    await see('SRK-0001');
+    await see('75 000 UZS');
+    await see('Kitchen starts at 18:00 · Tashkent');
+    await see(friday + ' · 19:00');
+    await see('Table 2 · 4 guests');
+    await shot('07-confirmed');
+    await click('My Bookings');
+    await heading('My Bookings');
+    await page.reload();
+    await see('SRK-0001');
+    await see('2 × Achichuk');
+    await shot('08-bookings');
+    await click('Cancel booking');
+    await click('Keep booking');
+    await see('Confirmed');
+    await click('Cancel booking');
+    await click('Yes, cancel booking');
+    await see('Cancelled');
+    await page.reload();
+    await see('Cancelled');
+    console.log('PASS Web • menu, details, validation, no table, retry, retained quantities, confirm, reload, cancellation');
+    // Rebook from Home without using dish details, including a narrow phone viewport.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+    await click('Book a table');
+    await click(friday);
+    await click('19:00');
+    await click('Increase guests');
+    await click('Increase guests');
+    await page.getByLabel('Name', { exact: true }).fill('Ali');
+    await page.getByLabel('Phone', { exact: true }).fill('0000000');
+    await click('Check availability');
+    await see('Table 2 · 4 guests');
+    await see('Table only · No food selected');
+    await see('0 UZS');
+    await click('Increase Tashkent plov');
+    await click('Increase Achichuk');
+    await click('Increase Achichuk');
+    await see('75 000 UZS');
+    await click('Confirm booking');
+    await see('SRK-0002');
+    await see('Table 2 · 4 guests');
+    await click('Home');
+    await heading('Silk Road Kitchen');
+    console.log('PASS Web • 320 × 640, Home to Friday reservation, freed table, food added before confirmation');
+
+    // Use a controlled browser clock in a fresh document to check the two-hour rule.
+    const { visitTime } = await import('../src/domain/availability.ts');
+    const fixedDate = dates(Date.now()).slice(1).find(date => dateLabel(date) === friday);
+    const deadline = visitTime({ date: fixedDate, time: '19:00' }) - 7200000;
+    await page.clock.setFixedTime(new Date(deadline));
+    await page.goto(base + '/dish?id=plov');
+    await click('Book with this dish');
+    await click('19:00');
+    await page.getByLabel('Name', { exact: true }).fill('Tim');
+    await page.getByLabel('Phone', { exact: true }).fill('0000000');
+    await click('Check availability');
+    await see('1 × Tashkent plov');
+    await page.clock.setFixedTime(new Date(deadline + 1000));
+    await click('Confirm booking');
+    await see('Remove all dishes');
+    assert.equal(await button('Confirm booking').isDisabled(), true);
+    await click('Remove all dishes');
+    await click('Confirm booking');
+    await see('Table only · No food selected');
+    await see('SRK-0003');
+    await click('My Bookings');
+    await page.reload();
+    await see('SRK-0003');
+    await see('SRK-0002');
+    await see('SRK-0001');
+    const rendered = await page.locator('body').ariaSnapshot();
+    assert.ok(rendered.indexOf('SRK-0003') < rendered.indexOf('SRK-0002'));
+    assert.ok(rendered.indexOf('SRK-0002') < rendered.indexOf('SRK-0001'));
+    console.log('PASS Web • deadline crossing during review, explicit food removal, table only, three records');
+
+    await page.goto(base + '/dish?id=missing');
+    await heading('Dish unavailable');
+    await click('Back');
+    await heading('Menu');
+    await page.goto(base + '/bookings');
+    await see('SRK-0002');
+    await page.evaluate(() => localStorage.setItem('silk-road-kitchen/v1', '{broken'));
+    await page.reload();
+    await see('Retry');
+    assert.equal(await page.evaluate(() => localStorage.getItem('silk-road-kitchen/v1')), '{broken');
+    await page.evaluate(() => localStorage.removeItem('silk-road-kitchen/v1'));
+    await click('Retry');
+    await see('No reservations on this device yet. Book your first visit below.');
+    console.log('PASS Web • invalid dish, malformed storage preserved, retry and empty list');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('tab', { name: 'Menu', exact: true }).click();
+    await click('Mains');
+    assert.equal(await button('Achichuk, 15 000 UZS').count(), 0);
+    await click('All');
+    const { menu, money } = await import('../src/domain/menu.ts');
+    for (const dish of menu) {
+      await click(dish.name + ', ' + money(dish.priceUZS));
+      await heading(dish.name);
+      await see(dish.description);
+      await see('Preparation · ' + dish.prepMinutes + ' min');
+      await see(money(dish.priceUZS));
+      await click('Back');
+      await heading('Menu');
+    }
+    await page.getByRole('tab', { name: 'My Bookings', exact: true }).click();
+    await heading('My Bookings');
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+    await heading('Silk Road Kitchen');
+    console.log('PASS Web • all three tabs, Mains filter and all six dish detail pages');
+    assert.deepEqual(errors, []);
+  } catch (error) {
+    console.error(errors, page.url(), (await page.locator('body').ariaSnapshot()).slice(-1800));
+    await shot('failure');
+    throw error;
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(error => { console.error(error); process.exitCode = 1; });

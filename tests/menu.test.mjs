@@ -19,8 +19,8 @@ test('M1 • categorized menu has unique ids and a real local PNG per dish', () 
 test('M1 • space-grouped prices and line totals in UZS', () => {
   assert.equal(money(0), '0 UZS');
   assert.equal(money(1234567), '1 234 567 UZS');
-  assert.equal(money(findDish('plov').priceUZS), '48 000 UZS');
-  assert.equal(money(priceFor(findDish('achichuk'), 2)), '36 000 UZS');
+  assert.equal(money(findDish('plov').priceUZS), '45 000 UZS');
+  assert.equal(money(priceFor(findDish('achichuk'), 2)), '30 000 UZS');
 });
 
 test('M2 • details match the chosen id, unknown dish is absent', () => {

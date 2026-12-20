@@ -1,5 +1,5 @@
 import { findDish, menu, priceFor, type MenuItem } from './menu.ts';
-import { visitTime, type Slot } from './availability.ts';
+import { localTime, visitTime, type Slot } from './availability.ts';
 
 export type Quantities = Record<string, number>;
 export type OrderItem = { item: MenuItem; quantity: number };
@@ -38,5 +38,5 @@ export function startTime(order: PreOrder, slot: Slot) {
   const longest = Math.max(...order.items.map(line => line.item.prepMinutes));
   const start = visitTime(slot) - longest * 60_000;
   // The earliest sitting is at 11:00 and all dishes take at most an hour.
-  return new Date(start + 5 * 3_600_000).toISOString().slice(11, 16);
+  return localTime(start);
 }

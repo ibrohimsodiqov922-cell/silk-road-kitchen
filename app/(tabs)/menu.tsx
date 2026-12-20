@@ -1,14 +1,24 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
+import { Choice } from '../../src/controls';
 import { Image, Pressable, Text, View } from 'react-native';
 import { art } from '../../src/art';
 import { categories, menu, money } from '../../src/domain/menu';
 import { Action, Heading, Page, ui } from '../../src/ui';
 
 export default function Menu() {
+  const [filter, setFilter] = useState('All');
+  const visible = categories.filter(category => filter === 'All' || category === filter);
   return (
     <Page tab>
       <Heading>Menu</Heading>
-      {categories.map(category => (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {['All', ...categories].map(category => (
+          <Choice key={category} text={category === 'Main dishes' ? 'Mains' : category}
+            selected={filter === category} onPress={() => setFilter(category)} />
+        ))}
+      </View>
+      {visible.map(category => (
         <View key={category} style={ui.group}>
           <Text accessibilityRole="header" style={ui.section}>{category}</Text>
           {menu.filter(item => item.category === category).map(dish => (

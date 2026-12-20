@@ -6,4 +6,10 @@
 - [ ] L2 — Restart the app. Verify the same references. Simulate invalid JSON and a failed read, check for retry and no overwrite.
 - [ ] L3 — Decline cancellation, then accept. Check the cancelled label after restart, no ticket and the same table available again. Try a past visit.
 
-Boxes are for full acceptance. See the [offline check record](../../CHECKS.md) for partial evidence.
+## Local evidence · 20 December 2026
+
+**L1–L3** — Chrome verified history after reload, newest-first order, cancellation, rebooking, malformed data and retry. Node covered failure paths and kitchen ticket removal.
+
+[Browser screenshot](../../docs/screenshots/08-bookings.png) · [Complete check record](../../CHECKS.md)
+
+Boxes above are reserved for student acceptance, including the native walkthrough.

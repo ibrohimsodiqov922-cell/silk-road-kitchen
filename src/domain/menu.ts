@@ -9,15 +9,15 @@ export type MenuItem = {
 
 export const menu: MenuItem[] = [
   {
-    id: 'plov', name: 'Tashkent plov', category: 'Main dishes', priceUZS: 48000, prepMinutes: 60,
-    description: 'Rice cooked in a kazan with beef, yellow carrots, chickpeas, cumin and a whole head of garlic.',
+    id: 'plov', name: 'Tashkent plov', category: 'Main dishes', priceUZS: 45000, prepMinutes: 60,
+    description: 'Rice cooked in a kazan with lamb, yellow carrots, chickpeas, cumin and a whole head of garlic.',
   },
   {
     id: 'manti', name: 'Manti', category: 'Main dishes', priceUZS: 38000, prepMinutes: 45,
     description: 'Hand-folded dumplings filled with minced lamb and onions, steamed and served with yogurt.',
   },
   {
-    id: 'achichuk', name: 'Achichuk', category: 'Salads', priceUZS: 18000, prepMinutes: 10,
+    id: 'achichuk', name: 'Achichuk', category: 'Salads', priceUZS: 15000, prepMinutes: 10,
     description: 'A crisp salad of thinly sliced tomatoes, red onion, basil and a little green chilli.',
   },
   {

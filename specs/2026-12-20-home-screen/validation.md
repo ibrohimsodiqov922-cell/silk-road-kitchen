@@ -6,4 +6,10 @@
 - [ ] H2 — Tap View menu, return and tap Book a table. Compare title, hours, image and actions with sketch 01.
 - [ ] H3 — Try a small phone with enlarged text. Check that the last action is reachable and labels remain readable.
 
-Boxes are for full acceptance. See the [offline check record](../../CHECKS.md) for partial evidence.
+## Local evidence · 20 December 2026
+
+**H1–H2** — All tabs, hours, menu navigation, booking navigation and the action height passed in Chrome. A small web viewport was exercised. H3 still requires enlarged text on a phone.
+
+[Browser screenshot](../../docs/screenshots/01-home.png) · [Complete check record](../../CHECKS.md)
+
+Boxes above are reserved for student acceptance, including the native walkthrough.

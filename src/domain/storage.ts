@@ -13,7 +13,6 @@ type Snapshot = {
 
 const key = 'silk-road-kitchen/v1';
 
-
 // The entire app shares one writer. Publish a change only after storage accepts it.
 export function createStore(storage: Storage) {
   let snapshot: Snapshot = { state: 'loading', history: emptyHistory(), saving: false };

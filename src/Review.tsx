@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Text, View } from 'react-native';
-import { art } from './art';
+import { Pressable, Text, View } from 'react-native';
 import { Stepper } from './controls';
 import { dateLabel, type Request, type Slot, type Table } from './domain/availability';
 import { menu, money } from './domain/menu';
@@ -50,6 +49,9 @@ type ReviewProps = {
 };
 
 export function Review({ request, table, quantities, change, back, confirm, saving, error }: ReviewProps) {
+  const [expanded, setExpanded] = useState(false);
+  const featured = menu.filter(item => item.id === 'plov' || item.id === 'achichuk' || quantities[item.id] > 0);
+  const visible = expanded ? menu : featured;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15_000);
@@ -60,34 +62,32 @@ export function Review({ request, table, quantities, change, back, confirm, savi
   const blocked = !open && !!order;
   return (
     <Page>
-      {!saving && <Back onPress={back} />}
+      {!saving && <Back label="Change details" onPress={back} />}
       <Heading>Pre-order</Heading>
       <View style={ui.panel}>
         <Text style={ui.eyebrow}>TABLE AVAILABLE</Text>
         <VisitSummary request={request} table={table} />
       </View>
       {open ? (
-        <>
-          <Text style={ui.body}>Add dishes or book just the table. Your table is reserved only after confirmation.</Text>
-          <View pointerEvents={saving ? 'none' : 'auto'} style={ui.group}>
-            {menu.map(item => (
-              <View key={item.id} style={ui.panel}>
-                <View style={ui.row}>
-                  <Image source={art[item.id]} style={{ width: 60, height: 60, borderRadius: 12 }} />
-                  <View style={ui.grow}>
-                    <Text style={ui.label}>{item.name}</Text>
-                    <Text style={ui.price}>{money(item.priceUZS)}</Text>
-                  </View>
-                </View>
-                <View style={ui.spread}>
-                  <Text style={ui.body}>Portions</Text>
-                  <Stepper label={item.name} value={quantities[item.id] ?? 0} min={0} max={maxQuantity}
-                    onChange={n => change({ ...quantities, [item.id]: n })} />
-                </View>
+        <View pointerEvents={saving ? 'none' : 'auto'} style={ui.group}>
+          <Text style={ui.body}>Add dishes or book just the table.</Text>
+          {visible.map(item => (
+            <View key={item.id} style={[ui.panel, ui.spread, { padding: 12 }]}>
+              <View style={{ gap: 4 }}>
+                <Text style={ui.label}>{item.name}</Text>
+                <Text style={ui.price}>{money(item.priceUZS)}</Text>
               </View>
-            ))}
-          </View>
-        </>
+              <Stepper label={item.name} value={quantities[item.id] ?? 0} min={0} max={maxQuantity}
+                onChange={n => change({ ...quantities, [item.id]: n })} />
+            </View>
+          ))}
+          {featured.length < menu.length && (
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
+              style={ui.back} onPress={() => setExpanded(!expanded)}>
+              <Text style={ui.link}>{expanded ? 'Show fewer dishes' : 'Show all dishes'}</Text>
+            </Pressable>
+          )}
+        </View>
       ) : (
         <>
           <Notice>Less than two hours remain. You can still book a table without food or choose a later time.</Notice>
@@ -95,12 +95,10 @@ export function Review({ request, table, quantities, change, back, confirm, savi
         </>
       )}
       <View style={ui.panel}>
-        <Text style={ui.section}>Your order</Text>
         <OrderSummary order={order} slot={request} />
       </View>
       {!!error && <Notice>{error}</Notice>}
       <Action title={saving ? 'Saving…' : 'Confirm booking'} disabled={blocked || saving} onPress={confirm} />
-      <Action title="Change details" secondary disabled={saving} onPress={back} />
     </Page>
   );
 }

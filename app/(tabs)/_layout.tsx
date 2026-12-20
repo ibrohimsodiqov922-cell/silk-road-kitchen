@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tabs } from 'expo-router';
 import { Image, type ImageSourcePropType } from 'react-native';
 import { colors } from '../../src/ui';
@@ -12,8 +13,10 @@ function tab(title: string, icon: ImageSourcePropType) {
 }
 
 export default function TabLayout() {
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs screenOptions={{
+      tabBarStyle: { height: 64 + bottom }, tabBarItemStyle: { paddingTop: 3 },
       headerShown: false, tabBarActiveTintColor: colors.teal, tabBarInactiveTintColor: colors.muted,
       tabBarActiveBackgroundColor: colors.mint, tabBarLabelStyle: { fontSize: 13, fontWeight: '700' },
     }}>

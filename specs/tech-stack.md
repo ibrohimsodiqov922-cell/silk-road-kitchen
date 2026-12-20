@@ -3,12 +3,12 @@
 | Layer | Decision | Reason |
 |---|---|---|
 | Language | Strict TypeScript, small pure functions | Model the [UML classes](../docs/uml/class-diagram.png) without a framework in the business rules |
-| Platform | Expo SDK 54 target, React 19.1, React Native 0.81 | One codebase for iPhone and Android. Target versions are offline choices pending an actual Expo dependency check |
+| Platform | Expo 54.0.38, React 19.1.0, React Native 0.81.5 | One codebase for Android, iPhone and the browser. Versions resolved in package-lock.json |
 | Navigation | Expo Router stack around Home, Menu and My Bookings tabs | Hide tabs during a reservation. Use explicit return routes and keep the draft during edits |
 | Data | TypeScript fixtures for dishes and four tables, local PNG illustrations | Predictable scenarios without a remote service |
 | Saving | AsyncStorage on this installation, one versioned JSON record containing bookings and simulated kitchen tickets | Reload confirmed and cancelled visits after restart. Block writes when loading fails and await persistence before showing success |
 | Presentation | React Native StyleSheet, system fonts, deep teal #10483F on warm ivory #FAF7EF, clay accents | Body text at least 16, primary actions 18 and at least 56 logical pixels tall, scrollable content and labelled controls |
-| Verification | Node 24 built-in tests, TypeScript compiler, manual device checks | Exercise real business functions with fixed clocks offline. Keep device checks separate |
+| Verification | Node 24 tests, TypeScript 5.9, Chrome with Playwright, manual device checks | Exercise the business rules with fixed clocks and check the running web app. Keep device checks separate |
 
 ## Data and time
 
@@ -21,4 +21,4 @@
 
 ## Running and exclusions
 
-See [README](../README.md) for local prerequisites and commands. Use the local Expo executable only when dependencies already exist. There is no server, database, payment SDK, remote image, external font or real kitchen API. A single device cannot prevent cross-device conflicts.
+See [README](../README.md) for local prerequisites and commands. Use the local Expo executable only when dependencies already exist. A loopback server serves the web export. There is no backend, database, payment SDK, remote image, external font or real kitchen API. A single device cannot prevent cross-device conflicts.

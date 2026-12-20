@@ -14,10 +14,10 @@ test('M3 • details seed one portion, independent bookings start empty', () => 
 
 test('P1 • adjust portions and remove zero lines before creating a booking', () => {
   const order = makeOrder(basket);
-  assert.deepEqual(order.items.map(subtotal), [48000, 36000]);
-  assert.equal(total(order), 84000);
-  assert.equal(total(makeOrder({ ...basket, achichuk: 1 })), 66000);
-  assert.equal(total(makeOrder({ ...basket, plov: 0 })), 36000);
+  assert.deepEqual(order.items.map(subtotal), [45000, 30000]);
+  assert.equal(total(order), 75000);
+  assert.equal(total(makeOrder({ ...basket, achichuk: 1 })), 60000);
+  assert.equal(total(makeOrder({ ...basket, plov: 0 })), 30000);
   assert.equal(makeOrder({ achichuk: 0 }), undefined);
   assert.equal(total(makeOrder({ tea: 20 })), 180000);
   for (const counts of [{ tea: -1 }, { tea: 21 }, { plov: 0.1 }, { unknown: 1 }, { tea: NaN }]) {
@@ -47,7 +47,7 @@ test('P3 • a Friday for four, one plov and two salads, kitchen starts the long
   assert.equal(result.booking.id, 'SRK-0001');
   assert.equal(result.booking.status, 'confirmed');
   assert.throws(() => confirm(result.booking));
-  assert.equal(total(result.booking.preOrder), 84000);
+  assert.equal(total(result.booking.preOrder), 75000);
   assert.equal(startTime(makeOrder({ achichuk: 2 }), friday), '18:50');
   assert.deepEqual(result.history.tickets, [{
     reference: 'SRK-0001', table: 2, date: friday.date, time: friday.time, start: '18:00',

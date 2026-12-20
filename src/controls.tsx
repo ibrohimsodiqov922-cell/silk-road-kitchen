@@ -3,17 +3,20 @@ import { colors, ui } from './ui';
 
 type ChoiceProps = {
   text: string;
+  variant?: 'date' | 'time' | 'filter';
   selected: boolean;
   disabled?: boolean;
   onPress: () => void;
 };
 
-export function Choice({ text, selected, disabled, onPress }: ChoiceProps) {
+export function Choice({ text, variant = 'filter', selected, disabled, onPress }: ChoiceProps) {
+  const [weekday, day] = text.split(' ');
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button"
+    <Pressable accessibilityLabel={text} onPress={onPress} disabled={disabled} accessibilityRole="button"
       accessibilityState={{ selected, disabled: !!disabled }}
-      style={[styles.choice, selected && styles.selected, disabled && ui.faded]}>
-      <Text style={[ui.label, selected && styles.selectedText]}>{text}</Text>
+      style={[styles.choice, styles[variant], selected && styles.selected, disabled && ui.faded]}>
+      {variant === 'date' && <Text style={[styles.weekday, selected && styles.selectedText]}>{weekday}</Text>}
+      <Text style={[ui.label, selected && styles.selectedText]}>{variant === 'date' ? day : text}</Text>
     </Pressable>
   );
 }
@@ -49,6 +52,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white, paddingHorizontal: 14, minHeight: 50,
     paddingVertical: 12, justifyContent: 'center', borderWidth: 1, borderColor: colors.edge, borderRadius: 14,
   },
+  date: { minWidth: 44, flexBasis: '12.8%', flexGrow: 1, paddingHorizontal: 1, paddingVertical: 6, alignItems: 'center' },
+  time: { flexBasis: '30%', flexGrow: 1, alignItems: 'center' },
+  filter: { paddingHorizontal: 15, flexGrow: 1, alignItems: 'center' },
+  weekday: { fontSize: 14, color: colors.muted },
   selected: { backgroundColor: colors.teal, borderColor: colors.teal },
   selectedText: { color: colors.white },
   step: { backgroundColor: colors.mint, minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
